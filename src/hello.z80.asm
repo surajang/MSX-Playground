@@ -3,6 +3,7 @@
 ; Save the assembled file with the name HELLO.ROM then
 ; you can run it on emulator
  
+INITXT:		equ 06Ch	; Initialize SCREEN 0 and clear its name table.
 CHPUT:		equ 0A2h	; Set the address of character output routine of main Rom BIOS
 				; Main Rom is already selected (0000h ~ 3FFFh/7FFFh) when a
 				; Rom is being executed.
@@ -23,14 +24,14 @@ RomSize:	equ 4000h	; For 16kB Rom size.
  
 ; Program code entry point
 Execute:
+	call	INITXT
 	ld	hl,Hello_TXT	; Load the address from the label Hello_TXT into HL.
 	call	Print		; Call the routine Print below.
- 
-; Halt program execution. Change to "ret" to return to MSX-BASIC.
- 
+
+	; Keep the cartridge screen visible until the machine is reset.
 Finished:
-;	jr	Finished	; Jump to itself endlessly.
-	ret
+	halt
+	jr	Finished
 	
 Print:
 	ld	a,(hl)		; Load the byte from memory at address indicated by HL to A.
